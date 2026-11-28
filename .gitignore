@@ -1,0 +1,44 @@
+# Project virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Jupyter temporary files (keep notebooks under version control)
+.ipynb_checkpoints/
+.jupyter_cache/
+.virtual_documents/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Local secrets (keep example configuration files)
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Operating system files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Temporary files and local editor settings
+*.log
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

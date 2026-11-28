@@ -1,0 +1,10 @@
+# Numerical computing, plotting, and the scikit-learn benchmark
+numpy
+matplotlib
+scikit-learn
+
+# JupyterLab, Notebook, interactive controls, and the Python kernel
+jupyterlab
+notebook
+ipywidgets
+ipykernel

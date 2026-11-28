@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSTANT · Gradient Descent Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--panel:#141e30;--ink:#edf2fc;--muted:#aebed5;--grid:#30415c;--blue:#6faaff;--orange:#ffbb74;--green:#71dec5;--red:#ff8c9c;--purple:#c5b0ff;--accent:#253752}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button,select,input[type=number]{background:var(--panel);border:1px solid var(--grid);color:var(--ink);border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover:not(:disabled){background:var(--accent)}button:disabled{opacity:.4;cursor:default}button.primary,button[aria-pressed=true]{background:#3465ad;border-color:#73a8f3}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;min-width:100px}input[type=checkbox]{accent-color:var(--blue)}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:17px;font-weight:600}small,.muted{color:var(--muted)}main{max-width:1540px;margin:auto;padding:24px}.top,.row,.actions,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top{justify-content:space-between;margin-bottom:20px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;color:var(--green);margin-bottom:4px}.stagebar{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:14px}.stagebar button{text-align:left;padding:9px 10px;font-size:13px}.stagebar span{display:block;color:var(--muted);font-size:11px}.lesson{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:16px}.lesson h2{font-size:22px}.lesson p{color:var(--muted);max-width:930px;margin-top:3px}.toolbar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;background:var(--panel);padding:14px;border-radius:12px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:4px;min-width:130px}.field.grow{flex:1;min-width:180px}.field label,.field>span{color:var(--muted);font-size:13px}.field output{color:var(--ink);font-variant-numeric:tabular-nums}.field input[type=number]{width:120px}.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}.plot{background:var(--panel);border-radius:12px;min-width:0;padding:16px}.plothead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}.plothead small{font-size:12px}.canvaswrap{height:340px;position:relative}.canvaswrap.wide{height:260px}canvas{width:100%;height:100%;display:block;touch-action:pan-y}.surfacecanvas{touch-action:none;cursor:grab}.surfacecanvas:active{cursor:grabbing}.lossplot{margin-top:14px}.stats{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin:8px 0 12px}.stats strong{font-weight:600}.stats span{color:var(--muted)}.legend{font-size:13px;margin-top:6px;gap:16px}.legend i{display:inline-block;width:20px;height:3px;vertical-align:middle;margin-right:7px}.numeric{font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;overflow-wrap:anywhere}.equation{background:var(--panel);border-radius:12px;padding:16px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.equation small{display:block;margin-bottom:6px}.status{min-height:28px;color:var(--orange);font-size:14px}.cue{margin-top:14px;padding:14px 18px;border-left:3px solid var(--green);background:var(--panel)}.cue p{margin-top:6px}.cue .arabic{font-size:18px;text-align:right;line-height:1.8}.bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:12px}.current{color:var(--ink)}[hidden]{display:none!important}.quiz{padding:16px;background:var(--panel);border-radius:12px;margin-top:14px}.quiz details{margin:12px 0}.quiz summary{cursor:pointer}.quiz details p{color:var(--green);margin-top:6px}.pill{font-size:12px;color:var(--green)}.axis-note{font-size:12px;color:var(--muted)}
+@media(min-width:1600px){body{font-size:18px}.canvaswrap{height:390px}}@media(max-width:1000px){.stagebar{grid-template-columns:repeat(4,1fr)}.charts{grid-template-columns:1fr}.canvaswrap{height:320px}.lesson{grid-template-columns:1fr}.equation{grid-template-columns:1fr}}@media(max-width:520px){main{padding:12px}.stagebar{grid-template-columns:repeat(2,1fr)}.toolbar{gap:10px}.field{min-width:110px}.canvaswrap{height:290px}.canvaswrap.wide{height:230px}.plot{padding:10px}.actions button{padding:9px}.lesson h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.charts.single{grid-template-columns:minmax(0,1fr)}.charts.two{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.charts .lossplot{grid-column:1/-1;margin-top:0}
+@media(min-width:1250px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}.charts .lossplot{grid-column:auto}.canvaswrap.wide{height:340px}}
+@media(max-width:1000px){.charts.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="eyebrow">INSTANT / Advanced AI / Session 01</div><h1>Gradient Descent Lab</h1><p class="muted">One dataset. One model. Watch learning happen.</p></div><div class="row"><button id="notesButton" aria-pressed="true">Teaching notes on</button><button id="fullButton">Full screen</button></div></header>
+<nav id="stages" class="stagebar" aria-label="Lesson stages"></nav>
+<section class="lesson"><div><h2 id="stageTitle"></h2><p id="stageDescription"></p></div><div class="actions"><button id="prev">Previous</button><button id="next">Next stage →</button></div></section>
+<section class="toolbar" aria-label="Experiment controls">
+<div class="actions"><button id="play" class="primary">Play</button><button id="step">Step update</button><button id="epoch">+1 epoch</button><button id="reset">Reset run</button></div>
+<div class="field" id="methodField"><label for="method">Gradient estimate</label><select id="method"><option value="batch">Batch · all 24</option><option value="sgd">SGD · 1 sample</option><option value="mini">Mini-batch</option><option value="compare">Compare all three</option></select></div>
+<div class="field" id="batchField"><label for="batchSize">Mini-batch size</label><select id="batchSize"><option>2</option><option selected>6</option><option>12</option><option>24</option></select></div>
+<div class="field" id="rateField"><label for="rate">Learning rate η</label><input id="rate" type="number" min="0.0001" max="2" step="0.001" value="0.12"></div>
+<div class="field" id="speedField"><label for="speed">Animation speed</label><select id="speed"><option value="1000">Slow · 1 step/s</option><option value="250" selected>Medium · 4 steps/s</option><option value="60">Fast · 16 steps/s</option></select></div>
+</section>
+<section class="toolbar" id="manualControls" aria-label="Initial model">
+<div class="field grow"><label for="weight">Weight w <output id="weightValue"></output></label><input id="weight" type="range" min="-3" max="4" step="0.05" value="-1.8"></div>
+<div class="field grow"><label for="bias">Bias b <output id="biasValue"></output></label><input id="bias" type="range" min="-3" max="4" step="0.05" value="-1.4"></div>
+<label><input id="residuals" type="checkbox" checked> Show residuals</label><button id="buildSurface">Reveal full surface</button>
+</section>
+<section class="toolbar" id="ratePresets" hidden aria-label="Learning-rate presets"><span class="muted">Same start, batch GD:</span><button data-rate="small">Small</button><button data-rate="good">Suitable</button><button data-rate="zigzag">Overshoot, still stable</button><button data-rate="large">Too large</button><span class="axis-note" id="stability"></span></section>
+<p class="numeric">ŷ = wx + b &nbsp; · &nbsp; MSE = (1/N) Σ(ŷᵢ − yᵢ)²</p>
+<div class="stats" id="stats"></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div class="charts" id="charts">
+<section class="plot"><div class="plothead"><h2>Prediction space</h2><small>Input x → target y</small></div><div class="canvaswrap"><canvas id="dataCanvas" role="img" aria-label="Observed data, model prediction lines, selected samples and residuals"></canvas></div><div class="axis-note">Filled amber observations = samples used for the latest update.</div></section>
+<section class="plot" id="surfacePanel"><div class="plothead"><h2>Parameter space</h2><div class="row"><button id="surfaceToggle" aria-pressed="false">Show contours</button><button id="cameraReset">Reset camera</button></div></div><div class="canvaswrap"><canvas id="surfaceCanvas" class="surfacecanvas" role="img" aria-label="Full-dataset MSE over weight and bias, with optimization trajectories"></canvas></div><div class="axis-note" id="surfaceHint">Drag to rotate · height = full-dataset MSE · ★ least-squares minimum</div></section>
+<section class="plot lossplot" id="lossPanel"><div class="plothead"><h2>Training progress</h2><div class="row"><label for="progressAxis">Horizontal axis</label><select id="progressAxis"><option value="epoch">Epochs · data passes</option><option value="updates">Parameter updates</option></select><label><input id="logLoss" type="checkbox" checked> Log MSE</label></div></div><div class="canvaswrap wide"><canvas id="lossCanvas" role="img" aria-label="Full-dataset mean squared error throughout training"></canvas></div><div class="legend" id="legend"></div><div class="axis-note" id="comparisonNote">One epoch = one complete pass through the 24 training observations.</div></section>
+</div>
+<section class="equation" id="equation"><div><small>Gradient from the latest selected batch B · eᵢ = wxᵢ + b − yᵢ</small><div class="numeric">g_w = (2/|B|) Σ eᵢxᵢ &nbsp; · &nbsp; g_b = (2/|B|) Σ eᵢ</div><div class="numeric" id="gradientNumbers"></div></div><div><small>Both gradients use the same old w and b</small><div class="numeric">w_new = w_old − ηg_w &nbsp; · &nbsp; b_new = b_old − ηg_b</div><div class="numeric" id="updateNumbers"></div></div></section>
+<section id="optimizerPanel" class="equation" hidden><div><h2>What changes in an optimizer?</h2><p>Batch size chooses the observations used to estimate the gradient. The optimizer chooses how that gradient changes the parameters.</p></div><div><p><strong>Momentum:</strong> accumulates a running direction.</p><p><strong>RMSProp:</strong> scales steps using recent squared gradients.</p><p><strong>Adam:</strong> combines first- and second-moment estimates, with bias correction.</p><small>Conceptual overview. The experiment above uses plain gradient descent.</small></div></section>
+<section id="quiz" class="quiz" hidden><h2>Predict before revealing</h2><details><summary>1. Does a lower point mean smaller parameter values?</summary><p>No. It means lower full-dataset MSE. The coordinates themselves can be positive or negative.</p></details><details><summary>2. Can SGD move uphill on this surface?</summary><p>Yes. A sample gradient need not decrease full-dataset loss. A very large step can even increase that sample’s loss.</p></details><details><summary>3. What happens when mini-batch size becomes 24?</summary><p>It becomes batch GD: one gradient using all observations and one update per epoch.</p></details><details><summary>4. Which method is fastest on an epoch chart?</summary><p>The chart alone cannot establish computational speed. Methods perform different numbers of updates per epoch; actual wall time depends on implementation and hardware.</p></details><details><summary>5. Does decreasing training loss prove good generalization?</summary><p>No. Evaluate on held-out data. All plots here deliberately show training loss to explain optimization.</p></details></section>
+<aside id="cue" class="cue"><strong id="cueQuestion"></strong><p id="cueEnglish"></p><p id="cueArabic" class="arabic" lang="ar" dir="rtl"></p></aside>
+<footer class="bottom"><span>Fixed synthetic training set · N = 24 · deterministic noise and shuffling · no network required</span><span>Space: play/pause · →: step update · R: reset · use Previous / Next for lesson stages</span></footer>
+</main>
+<script id="engine">
+/* Shared numerical engine: vanilla JS; also exercised by test.cjs. */
+const GD = (() => {
+ function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+ const random=rng(42);
+ const data=Array.from({length:24},(_,i)=>{const x=-1.5+4*i/23;return{x,y:1.65*x+.8+(random()-.5)*1.5};});
+ function loss(w,b,points=data){return points.reduce((v,p)=>v+(w*p.x+b-p.y)**2,0)/points.length;}
+ function gradient(w,b,indices){let gw=0,gb=0;for(const i of indices){const p=data[i],e=w*p.x+b-p.y;gw+=2*e*p.x;gb+=2*e;}return{w:gw/indices.length,b:gb/indices.length};}
+ const mx=data.reduce((s,p)=>s+p.x,0)/data.length,my=data.reduce((s,p)=>s+p.y,0)/data.length;
+ const xx=data.reduce((s,p)=>s+p.x*p.x,0)/data.length;
+ const variance=xx-mx*mx;
+ const optW=data.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/(data.length*variance),optB=my-optW*mx;
+ const lambdaMax=(xx+1+Math.sqrt((xx-1)**2+4*mx*mx)); // largest eigenvalue of the MSE Hessian
+ const limit=2/lambdaMax;
+ function shuffle(ids,r){for(let i=ids.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids;}
+ function create(method,batchSize,eta,w,b,name=method){return{method,batchSize,eta,w,b,name,updates:0,seen:0,epochs:0,cursor:0,order:[],random:rng(314),selected:[],last:null,stopped:false,reason:'',history:[{w,b,loss:loss(w,b),updates:0,epoch:0}]};}
+ function step(run){
+  if(run.stopped)return false;
+  if(!run.order.length||run.cursor>=data.length){run.order=Array.from({length:data.length},(_,i)=>i);if(run.method!=='batch')shuffle(run.order,run.random);run.cursor=0;}
+  const size=run.method==='batch'?data.length:run.method==='sgd'?1:run.batchSize;
+  const ids=run.order.slice(run.cursor,run.cursor+size),g=gradient(run.w,run.b,ids),old={w:run.w,b:run.b};
+  const w=old.w-run.eta*g.w,b=old.b-run.eta*g.b,l=loss(w,b);
+  if(!Number.isFinite(l)||l>1e5||Math.max(Math.abs(w),Math.abs(b))>100){run.stopped=true;run.reason='Divergence guard: next step would exceed the display safety limit.';return false;}
+  run.last={old,g,w,b};run.w=w;run.b=b;run.selected=ids;run.cursor+=ids.length;run.updates++;run.seen+=ids.length;run.epochs=run.seen/data.length;
+  run.history.push({w,b,loss:l,updates:run.updates,epoch:run.epochs});
+  if(run.updates>=2400){run.stopped=true;run.reason='Display limit: 2,400 updates. Reset to start another experiment.';}
+  return true;
+ }
+ return{data,loss,gradient,create,step,optW,optB,limit,rng};
+})();
+if(typeof module!=='undefined')module.exports=GD;
+</script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id),N=GD.data.length;
+const colors=['#6faaff','#ffbb74','#71dec5'];
+const seriesIndex=r=>({batch:0,sgd:1,mini:2}[r.method]);
+const seriesColor=r=>colors[seriesIndex(r)];
+const seriesShape=r=>['circle','square','triangle'][seriesIndex(r)];
+const seriesDash=r=>r.method==='sgd'?[6,4]:r.method==='mini'?[2,3]:[];
+const lessons=[
+ ['Shape the line','Move w and b. Connect the prediction line to its residuals before introducing optimization.','Predict: what changes when only the bias increases?','Weight controls slope; bias shifts the line vertically. A residual is prediction minus observation.','الـ weight بيغيّر ميل الخط، والـ bias بيحرّكه لفوق أو لتحت. كل اختيار للاتنين بيدينا model مختلف.'],
+ ['Build the loss landscape','Every (w, b) pair defines a line and one full-dataset MSE. Reveal the surface after explaining the current point.','Ask: what does a lower point actually mean?','These axes are parameters, not inputs and targets. Height measures MSE. Noise means the minimum usually stays above zero.','كل نقطة هنا بتمثل weight وbias، يعني خط توقع مختلف. ارتفاع النقطة هو الـ MSE بتاع الخط ده.'],
+ ['Take one gradient step','Press Step update. Read the old parameters, gradients and new parameters; watch all three plots change together.','Predict: if g_w is positive, will w increase or decrease?','The gradient points toward steepest local increase in parameter space. Subtract it. Compute both gradients before changing either parameter.','بنحسب الـ gradients باستخدام نفس القيم القديمة، وبعد كده نحدّث الـ weight والـ bias مع بعض في الاتجاه العكسي للـ gradient.'],
+ ['Train with batch GD','All observations contribute to each update. Play slowly first, then increase speed.','Ask: does one update equal one epoch here?','Yes. Batch GD uses the complete training set once per update. With a suitable rate, this convex MSE decreases toward its minimum.','Batch GD بيستخدم الداتا كلها علشان يحسب gradient واحد. هنا كل update بيساوي epoch واحدة.'],
+ ['Compare three gradient estimates','Overlay batch, SGD and mini-batch trajectories from the same starting point. Switch between epoch and update views.','Predict: can an SGD step increase the full-dataset loss?','Yes. The surface stays fixed. A sample or mini-batch gradient estimates the full gradient. Compare equal epochs or equal updates deliberately; neither is a wall-time benchmark.','السطح ثابت وبيمثل loss الداتا كلها. SGD بيحسب من عينة واحدة، فممكن خطوة تطلع لفوق على السطح ده.'],
+ ['Change the learning rate','Choose a preset: each restarts batch GD from exactly the same parameters. Observe step size, overshoot and divergence.','Predict first: will this rate crawl, converge, oscillate or diverge?','The presets depend on this dataset’s curvature. Overshoot can still converge. A rate above the batch stability threshold diverges from this starting point.','الاتجاه ممكن يكون مناسب، لكن حجم الخطوة كبير زيادة. مش كل overshoot معناه divergence؛ بصّ على اتجاه الـ loss مع الوقت.'],
+ ['Connect to other optimizers','Keep the training experiment in plain GD; use its behavior to motivate optimizer ideas.','Ask: is mini-batch an optimizer like Adam?','Batch size determines which observations estimate the gradient. The optimizer determines how the gradient changes parameters.','حجم الـ batch بيحدد هنحسب الـ gradient من أنهي عينات. الـ optimizer بيحدد هنستخدم الـ gradient إزاي في تحديث الـ parameters.'],
+ ['Predict, explain, defend','Use the questions below to check the connection between parameters, loss, data sampling and step size.','Ask students to explain the three linked plots in their own words.','Training loss measures optimization on this dataset. It does not establish generalization to unseen data.','خلّي الطالب يربط حركة النقطة بتغيّر الخط وبقيمة الـ loss، وبعدها يشرح ليه محتاجين test data.']
+];
+let stage=0,runs=[],timer=null,notes=true,contour=false,revealed=false,yaw=-.65,pitch=.6,drag=null,active=0;
+let start={w:-1.8,b:-1.4},preset='good';
+const domain={w:[-3.5,4.5],b:[-4,4.5]};
+const maxZ=Math.max(...domain.w.flatMap(w=>domain.b.map(b=>GD.loss(w,b))));
+const canvases=['dataCanvas','surfaceCanvas','lossCanvas'];
+let contexts={};
+function number(v,d=3){return Math.abs(v)>=10000|| (Math.abs(v)>0&&Math.abs(v)<.001)?v.toExponential(2):v.toFixed(d);}
+function eta(){return +$('rate').value;}
+function stop(){if(timer)clearInterval(timer);timer=null;$('play').textContent='Play';}
+function reset(){stop();const method=$('method').value,bs=+$('batchSize').value;
+ runs=(method==='compare'?['batch','sgd','mini']:[method]).map(m=>GD.create(m,bs,eta(),start.w,start.b,m==='batch'?'Batch':m==='sgd'?'SGD':'Mini-batch'));
+ active=0;render();}
+function go(){if(stage<2)return;const mode=$('progressAxis').value,valid=runs.filter(r=>!r.stopped);
+ if(!valid.length){stop();return;}
+ // One visible tick: one update each in update view; one complete epoch each in epoch comparison view.
+ for(const r of valid){if(runs.length>1&&mode==='epoch'){const target=Math.floor(r.epochs+1e-8)+1;while(r.epochs<target-1e-8&&!r.stopped)GD.step(r);}else GD.step(r);}
+ if(runs.every(r=>r.stopped))stop();render();}
+function play(){if(stage<2)return;if(timer){stop();return;}if(runs.every(r=>r.stopped))return;$('play').textContent='Pause';timer=setInterval(go,+$('speed').value);}
+function stepUpdate(){stop();for(const r of runs)GD.step(r);render();}
+function epoch(){stop();for(const r of runs){const target=Math.floor(r.epochs+1e-8)+1;while(r.epochs<target-1e-8&&!r.stopped)GD.step(r);}render();}
+function setStage(s){stop();stage=Math.max(0,Math.min(7,s));const l=lessons[stage];
+ $('stageTitle').textContent=`${stage+1}. ${l[0]}`;$('stageDescription').textContent=l[1];$('cueQuestion').textContent=l[2];$('cueEnglish').textContent=l[3];$('cueArabic').textContent=l[4];
+ for(const b of $('stages').children)b.setAttribute('aria-pressed',String(+b.dataset.stage===stage));
+ $('prev').disabled=stage===0;$('next').disabled=stage===7;
+ $('methodField').hidden=stage<4;$('batchField').hidden=stage<4;$('rateField').hidden=stage<2;$('speedField').hidden=stage<3;
+ $('manualControls').hidden=stage>1;$('buildSurface').hidden=stage!==1;$('surfacePanel').hidden=stage===0;
+ $('lossPanel').hidden=stage<2;$('equation').hidden=stage<2;$('optimizerPanel').hidden=stage!==6;$('quiz').hidden=stage!==7;$('ratePresets').hidden=stage!==5;
+ for(const id of ['play','step','epoch'])$(id).disabled=stage<2;
+ $('play').hidden=stage===2;$('epoch').hidden=stage<3;
+ $('charts').className=stage===0?'charts single':stage===1?'charts two':'charts';
+ revealed=stage>1;$('buildSurface').textContent='Reveal full surface';contour=false;$('surfaceToggle').setAttribute('aria-pressed','false');$('surfaceToggle').textContent='Show contours';
+ $('method').value=stage===4?'compare':'batch';$('rate').value=(GD.limit*.35).toFixed(4);$('progressAxis').value='epoch';start={w:-1.8,b:-1.4};syncSliders();reset();resize();}
+function syncSliders(){$('weight').value=start.w;$('bias').value=start.b;$('weightValue').value=number(start.w,2);$('biasValue').value=number(start.b,2);}
+function manual(){start={w:+$('weight').value,b:+$('bias').value};syncSliders();reset();}
+function setupCanvas(id){const c=$(id),r=c.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);contexts[id]={ctx,w:r.width,h:r.height};}
+function resize(){for(const id of canvases)setupCanvas(id);render();}
+function clear(id){const o=contexts[id];if(!o)return null;o.ctx.clearRect(0,0,o.w,o.h);o.ctx.font='12px system-ui';o.ctx.lineWidth=1;return o;}
+function line(ctx,points,color,width=1,dash=[]){if(points.length<2)return;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();ctx.setLineDash([]);}
+function dot(ctx,x,y,r,color,shape='circle'){ctx.fillStyle=color;if(shape==='square'){ctx.fillRect(x-r,y-r,2*r,2*r);return;}ctx.beginPath();if(shape==='triangle'){ctx.moveTo(x,y-r-1);ctx.lineTo(x+r+1,y+r);ctx.lineTo(x-r-1,y+r);ctx.closePath();}else ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function text(ctx,str,x,y,color='#aebed5',align='left'){ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(str,x,y);}
+function frame(o,xmin,xmax,ymin,ymax,xlabel,ylabel){const {ctx,w,h}=o,box={l:55,r:w-16,t:24,b:h-43};const X=x=>box.l+(x-xmin)/(xmax-xmin)*(box.r-box.l),Y=y=>box.b-(y-ymin)/(ymax-ymin)*(box.b-box.t);
+ for(let i=0;i<=4;i++){let x=xmin+(xmax-xmin)*i/4,y=ymin+(ymax-ymin)*i/4;line(ctx,[[X(x),box.t],[X(x),box.b]],'#293a50');line(ctx,[[box.l,Y(y)],[box.r,Y(y)]],'#293a50');text(ctx,number(x,Math.abs(xmax-xmin)<5?1:0),X(x),box.b+19,undefined,'center');text(ctx,number(y,Math.abs(ymax-ymin)<5?1:0),box.l-8,Y(y)+4,undefined,'right');}
+ text(ctx,xlabel,(box.l+box.r)/2,h-6,'#edf2fc','center');text(ctx,ylabel,box.l,13,'#edf2fc');return{...box,X,Y};}
+function clip(ctx,b){ctx.save();ctx.beginPath();ctx.rect(b.l,b.t,b.r-b.l,b.b-b.t);ctx.clip();}
+function drawData(){const o=clear('dataCanvas');if(!o)return;const {ctx}=o,b=frame(o,-2,3,-6,8,'Input x','Target / prediction y');clip(ctx,b);
+ const focus=runs[active],selected=new Set(focus.selected);
+ if($('residuals').checked&&runs.length===1){for(const p of GD.data)line(ctx,[[b.X(p.x),b.Y(p.y)],[b.X(p.x),b.Y(focus.w*p.x+focus.b)]],'#8795ab',1,[3,4]);}
+ runs.forEach((r,i)=>line(ctx,[[-2,r.w*-2+r.b],[3,r.w*3+r.b]].map(([x,y])=>[b.X(x),b.Y(y)]),seriesColor(r),2.5,seriesDash(r)));
+ GD.data.forEach((p,i)=>{dot(ctx,b.X(p.x),b.Y(p.y),selected.has(i)?5:3.5,selected.has(i)?'#ffbb74':'#e4eaf4');});ctx.restore();
+ text(ctx,`ŷ = ${number(focus.w,2)}x ${focus.b<0?'−':'+'} ${number(Math.abs(focus.b),2)}`,b.l+5,b.t+16,'#edf2fc');}
+function inDomain(p){return p.w>=domain.w[0]&&p.w<=domain.w[1]&&p.b>=domain.b[0]&&p.b<=domain.b[1];}
+function rawProjection(w,b,z){const x=(w-.5)/4,y=(b-.25)/4.25;return[x*Math.cos(yaw)-y*Math.sin(yaw),(x*Math.sin(yaw)+y*Math.cos(yaw))*Math.sin(pitch)-z/maxZ*1.8*Math.cos(pitch)];}
+function fitProjection(o){
+ const points=[];for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){const w=domain.w[0]+i/24*8,b=domain.b[0]+j/24*8.5;points.push(rawProjection(w,b,GD.loss(w,b)));}
+ for(const w of domain.w)for(const b of domain.b)points.push(rawProjection(w,b,0));points.push(rawProjection(domain.w[0],domain.b[0],maxZ));
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+ const scale=Math.min((o.w-100)/(hiX-loX),(o.h-80)/(hiY-loY));
+ o.projection={scale,cx:(loX+hiX)/2,cy:(loY+hiY)/2};
+}
+function project(o,w,b,z){const [x,y]=rawProjection(w,b,z),p=o.projection;return[o.w/2+(x-p.cx)*p.scale,o.h/2+(y-p.cy)*p.scale];}
+function star(ctx,x,y){text(ctx,'★',x,y+5,'#c5b0ff','center');}
+function pathSegments(ctx,history,projector,color,dash){let segment=[];function flush(){line(ctx,segment,color,2.5,dash);segment=[];}for(const p of history){if(inDomain(p))segment.push(projector(p));else flush();}flush();}
+function drawSurface(){const o=clear('surfaceCanvas');if(!o)return;const{ctx,w,h}=o;
+ if(contour){const a=frame(o,...domain.w,...domain.b,'Weight w','Bias b');clip(ctx,a);
+  const levels=[.4,1,2,4,8,16,32,64];
+  // Exact elliptical contours: loss = loss_min + E[x²]dw² + 2E[x]dw db + db².
+  const mx=GD.data.reduce((s,p)=>s+p.x,0)/N,xx=GD.data.reduce((s,p)=>s+p.x*p.x,0)/N;
+  for(const level of levels){let pts=[];for(let i=0;i<=160;i++){let t=i/160*Math.PI*2,c=Math.cos(t),s=Math.sin(t),radius=Math.sqrt(level/(xx*c*c+2*mx*c*s+s*s));pts.push([a.X(GD.optW+radius*c),a.Y(GD.optB+radius*s)]);}if(revealed)line(ctx,pts,'#586f92');}
+  if(revealed)star(ctx,a.X(GD.optW),a.Y(GD.optB));
+  runs.forEach((r,i)=>{pathSegments(ctx,r.history,p=>[a.X(p.w),a.Y(p.b)],seriesColor(r),seriesDash(r));if(inDomain(r))dot(ctx,a.X(r.w),a.Y(r.b),5,seriesColor(r),seriesShape(r));});
+  const f=runs[active];if(f.last&&inDomain(f.last.old)){const old=f.last.old,scale=.7/Math.max(1,Math.hypot(f.last.g.w,f.last.g.b));line(ctx,[[a.X(old.w),a.Y(old.b)],[a.X(old.w-scale*f.last.g.w),a.Y(old.b-scale*f.last.g.b)]],'#c5b0ff',1.5,[3,3]);}
+  ctx.restore();text(ctx,revealed?'Contours of equal full-dataset MSE':'Current parameter point · reveal surface to see contours',a.l+4,a.t+15,'#edf2fc');
+ }else{
+  fitProjection(o);const P=(ww,bb,z=0)=>project(o,ww,bb,z),m=24;
+  if(revealed){
+   // Painter ordering by ground-plane depth keeps the mesh legible while rotating.
+   const cells=[];for(let i=0;i<m;i++)for(let j=0;j<m;j++){const w0=domain.w[0]+i/m*8,w1=w0+8/m,b0=domain.b[0]+j/m*8.5,b1=b0+8.5/m;
+    const verts=[[w0,b0],[w1,b0],[w1,b1],[w0,b1]],avg=verts.reduce((s,[ww,bb])=>s+GD.loss(ww,bb),0)/4;
+    cells.push({verts,avg,depth:((w0-.5)/4)*Math.sin(yaw)+((b0-.25)/4.25)*Math.cos(yaw)});}
+   cells.sort((a,b)=>a.depth-b.depth);
+   for(const cell of cells){const t=Math.sqrt(cell.avg/maxZ);ctx.beginPath();cell.verts.forEach(([ww,bb],i)=>{const p=P(ww,bb,GD.loss(ww,bb));i?ctx.lineTo(...p):ctx.moveTo(...p);});ctx.closePath();ctx.fillStyle=`rgba(${Math.round(48+t*55)},${Math.round(117+t*30)},${Math.round(161+t*55)},.42)`;ctx.fill();ctx.strokeStyle='#698aac66';ctx.lineWidth=.6;ctx.stroke();}
+  }
+  const origin=P(domain.w[0],domain.b[0]);line(ctx,[origin,P(domain.w[1],domain.b[0])],'#aebed5');line(ctx,[origin,P(domain.w[0],domain.b[1])],'#aebed5');line(ctx,[origin,P(domain.w[0],domain.b[0],maxZ)],'#aebed5');
+  const wl=P(domain.w[1],domain.b[0]),bl=P(domain.w[0],domain.b[1]),zl=P(domain.w[0],domain.b[0],maxZ);
+  text(ctx,'Weight w',Math.min(w-62,Math.max(30,wl[0])),Math.min(h-8,wl[1]+22),'#edf2fc','center');text(ctx,'Bias b',Math.max(28,Math.min(w-45,bl[0])),Math.min(h-8,bl[1]+20),'#edf2fc','center');text(ctx,'MSE',Math.max(32,zl[0]-8),Math.max(16,zl[1]-8),'#edf2fc','right');
+  for(const v of [-3,0,3]){const a=P(v,domain.b[0]);text(ctx,String(v),a[0],a[1]+13,undefined,'center');const b=P(domain.w[0],v);text(ctx,String(v),b[0]-8,b[1]+4,undefined,'right');}
+  for(const z of [0,maxZ/2,maxZ]){const a=P(domain.w[0],domain.b[0],z);text(ctx,number(z,0),a[0]-7,a[1]+4,undefined,'right');}
+  if(revealed){const p=P(GD.optW,GD.optB,GD.loss(GD.optW,GD.optB));star(ctx,...p);}
+  runs.forEach((r,i)=>{pathSegments(ctx,r.history,p=>P(p.w,p.b,p.loss),seriesColor(r),seriesDash(r));if(inDomain(r)){const pt=P(r.w,r.b,GD.loss(r.w,r.b));line(ctx,[P(r.w,r.b),pt],seriesColor(r),1,[3,4]);dot(ctx,...pt,5,seriesColor(r),seriesShape(r));}});
+  text(ctx,revealed?'Fixed full-dataset loss landscape':'One (w, b) pair → one MSE value',12,18,'#edf2fc');
+ }
+ $('surfaceHint').textContent=(contour?'Equal-loss contours · dashed purple = local negative gradient':'Drag to rotate · height = full-dataset MSE')+' · ★ least-squares minimum';
+}
+function drawLoss(){const o=clear('lossCanvas');if(!o)return;const{ctx}=o,log=$('logLoss').checked,axis=$('progressAxis').value;
+ const H=runs.flatMap(r=>r.history),transform=v=>log?Math.log10(Math.max(v,1e-8)):v;
+ const min=log?Math.floor(Math.min(...H.map(p=>transform(p.loss)),transform(GD.loss(GD.optW,GD.optB)))):0;
+ let max=Math.max(...H.map(p=>transform(p.loss)));max=log?Math.ceil(max+.05):Math.max(1,max*1.06);if(max<=min)max=min+1;
+ const key=axis==='epoch'?'epoch':'updates',xmax=Math.max(axis==='epoch'?5:10,...H.map(p=>p[key]));
+ const a=frame(o,0,xmax,min,max,axis==='epoch'?'Epochs (complete data passes)':'Parameter updates',log?'log₁₀(full-data MSE)':'Full-data MSE');clip(ctx,a);
+ const opt=transform(GD.loss(GD.optW,GD.optB));line(ctx,[[a.l,a.Y(opt)],[a.r,a.Y(opt)]],'#c5b0ff',1,[4,4]);
+ runs.forEach((r,i)=>{line(ctx,r.history.map(p=>[a.X(p[key]),a.Y(transform(p.loss))]),seriesColor(r),2,seriesDash(r));const p=r.history.at(-1);dot(ctx,a.X(p[key]),a.Y(transform(p.loss)),4,seriesColor(r),seriesShape(r));});ctx.restore();
+ text(ctx,`Minimum MSE ${number(GD.loss(GD.optW,GD.optB))}`,a.r-4,Math.min(a.b-8,Math.max(a.t+14,a.Y(opt)-7)),'#c5b0ff','right');
+}
+function render(){if(!runs.length)return;const r=runs[active],m=GD.loss(r.w,r.b);
+ $('stats').innerHTML=`<strong>${r.name}</strong><span>w <strong>${number(r.w)}</strong></span><span>b <strong>${number(r.b)}</strong></span><span>MSE <strong>${number(m)}</strong></span><span>Epoch <strong>${number(r.epochs,2)}</strong></span><span>Updates <strong>${r.updates}</strong></span><span>Latest batch <strong>${r.selected.length||'—'}</strong></span>`;
+ $('legend').replaceChildren();runs.forEach((run,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${seriesColor(run)}"></i>${['●','■','▲'][seriesIndex(run)]} ${run.name} · MSE ${number(GD.loss(run.w,run.b))} · ${number(run.epochs,1)} ep / ${run.updates} updates`;b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>{active=i;render();};$('legend').appendChild(b);});
+ const messages=runs.filter(x=>x.stopped).map(x=>`${x.name}: ${x.reason}`);if(runs.some(x=>!inDomain(x)))messages.push('A trajectory is outside the fixed parameter window; the prediction line may also be clipped. Inspect the MSE chart or reset.');
+ if(stage===4)messages.unshift($('progressAxis').value==='epoch'?'Play / epoch step: one full epoch per method. Step update: one update per method.':'Play / update step: one update per method. Epoch step: complete each method’s next epoch.');
+ $('status').textContent=messages.join(' ');
+ $('comparisonNote').textContent=`N = 24. Updates per epoch: Batch 1 · SGD 24 · Mini-batch ${Math.ceil(N/+$('batchSize').value)}. Same start and η; this illustrates behavior, not individually tuned performance or wall-clock speed.`;
+ $('stability').textContent=`Batch stability: 0 < η < ${number(GD.limit,3)} for this quadratic.`;
+ if(r.last){const l=r.last;$('gradientNumbers').textContent=`Latest g_w = ${number(l.g.w)}; g_b = ${number(l.g.b)} (|B| = ${r.selected.length})`;$('updateNumbers').textContent=`w: ${number(l.old.w)} − ${number(r.eta,4)} × (${number(l.g.w)}) = ${number(l.w)}; b: ${number(l.old.b)} − ${number(r.eta,4)} × (${number(l.g.b)}) = ${number(l.b)}`;}
+ else{const ids=Array.from({length:N},(_,i)=>i),g=GD.gradient(r.w,r.b,ids);$('gradientNumbers').textContent=`Full-data gradient here: g_w = ${number(g.w)}; g_b = ${number(g.b)}`;$('updateNumbers').textContent='Press Step update to inspect the first update.';}
+ drawData();if(stage>0)drawSurface();if(stage>=2)drawLoss();
+}
+lessons.forEach((l,i)=>{const b=document.createElement('button');b.innerHTML=`<span>0${i+1}</span>${['Prediction','Loss surface','One update','Batch GD','Three variants','Learning rate','Optimizers','Check understanding'][i]}`;b.dataset.stage=i;b.onclick=()=>setStage(i);$('stages').appendChild(b);});
+$('prev').onclick=()=>setStage(stage-1);$('next').onclick=()=>setStage(stage+1);$('play').onclick=play;$('step').onclick=stepUpdate;$('epoch').onclick=epoch;$('reset').onclick=reset;
+$('weight').oninput=manual;$('bias').oninput=manual;$('residuals').onchange=render;
+$('buildSurface').onclick=()=>{revealed=!revealed;$('buildSurface').textContent=revealed?'Hide full surface':'Reveal full surface';render();};
+$('method').onchange=reset;$('batchSize').onchange=reset;
+$('rate').onchange=()=>{const v=eta();if(!Number.isFinite(v)||v<.0001||v>2){$('rate').value=(GD.limit*.35).toFixed(4);}reset();};
+$('speed').onchange=()=>{if(timer){stop();play();}};
+$('progressAxis').onchange=()=>{stop();render();};$('logLoss').onchange=render;
+$('surfaceToggle').onclick=()=>{contour=!contour;$('surfaceToggle').setAttribute('aria-pressed',String(contour));$('surfaceToggle').textContent=contour?'Show 3D surface':'Show contours';render();};
+$('cameraReset').onclick=()=>{yaw=-.65;pitch=.6;render();};
+$('surfaceCanvas').onpointerdown=e=>{if(contour)return;drag={x:e.clientX,y:e.clientY};$('surfaceCanvas').setPointerCapture(e.pointerId);};
+$('surfaceCanvas').onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(.15,Math.min(1.35,pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};drawSurface();};
+$('surfaceCanvas').onpointerup=()=>drag=null;$('surfaceCanvas').onpointercancel=()=>drag=null;
+for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{preset=b.dataset.rate;const ratios={small:.02,good:.35,zigzag:.9,large:1.15};$('rate').value=(GD.limit*ratios[preset]).toFixed(4);$('method').value='batch';start={w:-1.8,b:-1.4};reset();for(const x of document.querySelectorAll('[data-rate]'))x.setAttribute('aria-pressed',String(x===b));};
+$('notesButton').onclick=()=>{notes=!notes;$('cue').hidden=!notes;$('notesButton').textContent=notes?'Teaching notes on':'Teaching notes off';$('notesButton').setAttribute('aria-pressed',String(notes));};
+$('fullButton').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('status').textContent='Full screen unavailable here. Open this page in your browser and use its full-screen command.';}};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();play();}if(e.key==='ArrowRight'&&stage>=2){e.preventDefault();stepUpdate();}if(e.key.toLowerCase()==='r')reset();});
+window.addEventListener('resize',resize);
+// Read-only teaching/debug snapshot for verification; no student information is stored.
+window.lab={getState:()=>({stage,runs:runs.map(r=>({method:r.method,w:r.w,b:r.b,eta:r.eta,updates:r.updates,epochs:r.epochs,selected:r.selected,loss:GD.loss(r.w,r.b),stopped:r.stopped})),minimum:{w:GD.optW,b:GD.optB,loss:GD.loss(GD.optW,GD.optB)}})};
+setStage(0);
+})();
+</script>
+</body></html>
