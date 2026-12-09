@@ -1,24 +1,26 @@
+
 #!/usr/bin/env bash
 
-cd "$(dirname "$0")" || exit 1 # makes relative file paths work
+cd "$(dirname "$0")" || exit 1
 
-PYTHON=".venv/bin/python" # selects the project environment
+PYTHON=".venv/bin/python"
 
-cleanup() {
-    kill "$API_PID" "$UI_PID" 2>/dev/null || true
-    wait "$API_PID" "$UI_PID" 2>/dev/null || true 
-}
+# Start FastAPI in the background; save output to api.log
+nohup "$PYTHON" -m uvicorn api:app > api.log 2>&1 &
 
-"$PYTHON" -m uvicorn api:app & # & starts a service in the background.
-API_PID=$! # captures its process identifier
+# Start Streamlit in the background; save output to ui.log
+nohup "$PYTHON" -m streamlit run ui.py > ui.log 2>&1 &
 
-"$PYTHON" -m streamlit run ui.py &
-UI_PID=$!
+echo "FastAPI and Streamlit started in the background."
 
-trap cleanup EXIT # arranges cleanup
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
-wait # keeps the launcher running
+# # View logs
+# tail -f api.log
+# tail -f ui.log
+# # Find running processes
+# ps aux | grep -E 'uvicorn|streamlit'
+# # Stop both services
+# pkill -f 'uvicorn api:app'
+# pkill -f 'streamlit run ui.py'
 
-# Ctrl+C exits the launcher and stops both services
+
